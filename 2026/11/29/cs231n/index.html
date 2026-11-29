@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="muji2007">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://muji2007.github.io/2026/11/29/cs231n/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="我会等到那一天。我一定会等到那一天。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CS231n 课程学习笔记">
+<meta property="og:url" content="https://muji2007.github.io/2026/11/29/cs231n/index.html">
+<meta property="og:site_name" content="烂人售货机">
+<meta property="og:description" content="我会等到那一天。我一定会等到那一天。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://muji2007.github.io/images/wallpapers/lime/poster.webp">
+<meta property="article:published_time" content="2026-11-29T10:03:01.000Z">
+<meta property="article:modified_time" content="2026-11-29T10:07:19.857Z">
+<meta property="article:author" content="muji2007">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://muji2007.github.io/images/wallpapers/lime/poster.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/favicon-32x32-next.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon-32x32-next.png">
+    <meta name="theme-color" content="#49b1f5">
+    <link rel="shortcut icon" href="/images/favicon-32x32-next.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            CS231n 课程学习笔记 | 烂人售货机
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <link rel="preload" href="/fonts/lanren-shop-zhuyuan-title.woff2" as="font" type="font/woff2" crossorigin>
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/site-title-fonts.css?v=20261024-zhuyuan1">
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/redefine-custom.css?v=20261024-2">
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/redefine-music-player.css?v=20261024-1">
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/lime-wallpaper.css?v=20261024-3">
+            
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"muji2007.github.io","root":"/","language":"en"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.5,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":false,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#49b1f5","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1100px","sidebar_width":"260px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"/js/human-pageview.js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":false,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/wallpapers/lime/poster.webp","description":"我会等到那一天。我一定会等到那一天。"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallpapers/lime/poster.webp","dark":"/images/wallpapers/lime/poster.webp"},"title":"目击众神死亡的荒原","subtitle":{"text":["我会等到那一天。我一定会等到那一天。"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":8000,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#ffffff"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/muji2007"},{"icon":"fa-brands fa-twitter","url":""},{"icon":"fa-solid fa-at","url":""},{"icon":"fa-brands fa-telegram","url":""},{"icon":"/images/custom-icon.svg","url":""}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#49b1f5","right":"#3d8cff","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-solid fa-house"},"Archives":{"path":"/archives/","icon":"fa-solid fa-box-archive"},"Tags":{"path":"/tags/","icon":"fa-solid fa-tags"},"Categories":{"path":"/categories/","icon":"fa-solid fa-folder-open"}},"search":{"enable":false,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"right","first_item":"info","announcement":null,"show_on_mobile":true,"links":{"Follow Me":{"path":"https://github.com/muji2007","icon":"fa-brands fa-github"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":false,"icon":"<i class=\"fa-solid fa-heart\" aria-hidden=\"true\"></i>","start":"2026/01/01 00:00:00","statistics":false,"customize":"壁纸：<a href=\"https://steamcommunity.com/sharedfiles/filedetails/?id=3776778760\" target=\"_blank\" rel=\"noopener noreferrer\">No.454 · 直到大地变成一颗酸橙</a>","icp":{"enable":false,"number":null,"url":null}},"footerStart":"2026/01/01 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"};
+    window.i18n = {"search":"Search...","toc":"On this page","prev":"Prev","next":"Next","prev_posts":"Prev posts","next_posts":"Next posts","page":"Page %d","recent_posts":"Recent Posts","share":"Share","powered_by":"POWERED BY %s","theme":"THEME","rss_feed":"RSS Feed","category":"Category","categories":"Categories","tag":"Tag","tags":"Tags","post":"Post","posts":"Posts","tagcloud":"Tag Cloud","comment":"Comment","comments":"Comments","home":"Home","archive":"Archive","archives":"Archives","top":"TOP","sticky":"Sticky","go-back-home":"Go Back Home","masonry_loading":"Loading photos...","image_viewer":"Image viewer","close":"Close","exif":{"title":"EXIF","cards":{"camera":"Camera","lens":"Lens","exposure":"Exposure","other":"Other"},"fields":{"make":"Brand","model":"Model","date_taken":"Date taken","lens_model":"Lens","focal_length":"Focal length","focus_mode":"Focus mode","shutter":"Shutter","aperture":"Aperture","iso":"ISO","exposure_program":"Exposure program","exposure_compensation":"Exposure compensation","metering_mode":"Metering mode","flash":"Flash","white_balance":"White balance","latitude":"Latitude","longitude":"Longitude","altitude":"Altitude"},"status":{"loading":"Loading...","no_exif":"No EXIF available","library_missing":"EXIF library not loaded","image_source_missing":"Image source unavailable","unavailable":"EXIF unavailable (blocked by CORS or missing metadata)","flag_unavailable":"EXIF unavailable"}},"about":"About","changelog":"Changelog","links":"Links","link":"Link","friends":"Friends","friend":"Friend","timeline":"Timeline","shuoshuo":"Shuoshuo","bookmarks":"Bookmarks","site_uv":"VISITOR COUNT","site_pv":"TOTAL PAGE VIEWS","read_more":"Read more","wordcount":"Words","min2read":"Mins","status":"Status","runtime":"Blog up for","days":"days","hours":"hrs","minutes":"Min","seconds":"Sec","optimized_by":"and Optimized by Evan","rights":"All Rights Reserved","site_posts":"%s posts in total","site_wordcount":"%s words in total","copyright":{"author":"Author","title":"Title","link":"Link","create_time":"Created at","update_time":"Updated at","license_title":"License","license_content":"This work is licensed under %s.","all_rights_reserved":"All Rights Reserved &#169; %s","public_domain":"This work is in the public domain."},"ago":{"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"},"create_time":"Created","update_time":"Updated","expired":"This post is written %s days ago, and the content may not be up to date."};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                
+                烂人售货机
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-solid fa-house fa-fw"></i>
+                                    HOME
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives/"
+                                        >
+                                    <i class="fa-solid fa-box-archive fa-fw"></i>
+                                    ARCHIVES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags/"
+                                        >
+                                    <i class="fa-solid fa-tags fa-fw"></i>
+                                    TAGS
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories/"
+                                        >
+                                    <i class="fa-solid fa-folder-open fa-fw"></i>
+                                    CATEGORIES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                HOME
+                            </span>
+                            
+                                <i class="fa-solid fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives/"
+                        >
+                            <span>
+                                ARCHIVES
+                            </span>
+                            
+                                <i class="fa-solid fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags/"
+                        >
+                            <span>
+                                TAGS
+                            </span>
+                            
+                                <i class="fa-solid fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories/"
+                        >
+                            <span>
+                                CATEGORIES
+                            </span>
+                            
+                                <i class="fa-solid fa-folder-open fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           target="_blank" rel="noopener" href="https://github.com/muji2007"
+                        >
+                            <span>Follow Me</span>
+                            <i class="fa-brands fa-github fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">0</div>
+        <div class="label text-third-text-color text-sm">Tags</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">3</div>
+        <div class="label text-third-text-color text-sm">Categories</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">5</div>
+        <div class="label text-third-text-color text-sm">Posts</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">CS231n 课程学习笔记</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/images/avatar.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">muji2007</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-11-29 18:03:01</span>
+        <span class="mobile">2026-11-29 18:03:01</span>
+        <span class="hover-info">Created</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-11-29 18:07:19</span>
+            <span class="mobile">2026-11-29 18:07:19</span>
+            <span class="hover-info">Updated</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">人工智能学习笔记</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+
+    
+    
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h2 id="CS321N笔记"><a href="#CS321N笔记" class="headerlink" title="CS321N笔记"></a>CS321N笔记</h2><h3 id="Lec-1-导论"><a href="#Lec-1-导论" class="headerlink" title="Lec 1 导论"></a>Lec 1 导论</h3><p>介绍了课程的主要内容，基本上是深度学习和CV的交集。鉴于我学习本课程主要是补齐深度学习基础，因此涉及CV的内容在此仅简单记录。</p>
+<p>大致来说，从最早的卷积神经网络雏形neocog，到反向传播的推广，再到LeNet把CNN和backprop结合起来的应用，一直到12年的AlexNet,深度学习的热潮才真正爆发。</p>
+<p>计算、算法和数据是推动深度学习革命的三大要素，而深度学习的发展也驱动了硬件的发展，这里没有细说，大致应该是scaling law之类的内容。</p>
+<h3 id="Lec2"><a href="#Lec2" class="headerlink" title="Lec2"></a>Lec2</h3><h4 id="1-K近邻分类器KNN"><a href="#1-K近邻分类器KNN" class="headerlink" title="1.K近邻分类器KNN"></a>1.K近邻分类器KNN</h4><h5 id="最近邻分类器"><a href="#最近邻分类器" class="headerlink" title="最近邻分类器"></a>最近邻分类器</h5><p>该分类器和卷积神经网络无关，实际中很少用到，但用它可以比较容易地理解图像分类的基本方法。</p>
+<p>简单来说，训练的过程就是保存了所有的训练集，测试时则将需要预测的图片与训练集进行对比，找到训练集中最相似的即可。当然这样的话，训练时间是O(1)，而预测时间却是O(N)，对应用来说，效率太一般了，这里不过多讨论。</p>
+<p>比如，如果要对比两张图片的相似程度，使用L1距离进行数值化这一指标：<br>$$<br>d_1(I_1,I_2)&#x3D;∑p|I^p_1−I^p_2|<br>$$<br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261115135952333.png"
+                      alt="image-20261115135952333"
+                ></p>
+<p>以CIFAR-10数据集为例，看看如何在代码中实现这种分类器。</p>
+<p>首先加载数据集，然后将图片拉成一维数组。</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Xtr, Ytr, Xte, Yte = load_CIFAR10(<span class="string">&#x27;data/cifar10/&#x27;</span>) </span><br><span class="line"><span class="comment"># flatten out all images to be one-dimensional</span></span><br><span class="line">Xtr_rows = Xtr.reshape(Xtr.shape[<span class="number">0</span>], <span class="number">32</span> * <span class="number">32</span> * <span class="number">3</span>) </span><br><span class="line"><span class="comment"># Xtr_rows becomes 50000 x 3072</span></span><br><span class="line">Xte_rows = Xte.reshape(Xte.shape[<span class="number">0</span>], <span class="number">32</span> * <span class="number">32</span> * <span class="number">3</span>) </span><br><span class="line"><span class="comment"># Xte_rows becomes 10000 x 3072</span></span><br></pre></td></tr></table></figure></div>
+
+<p>训练和评估：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">nn = NearestNeighbor() <span class="comment"># create a Nearest Neighbor classifier class</span></span><br><span class="line">nn.train(Xtr_rows, Ytr) <span class="comment"># train the classifier on the training images and labels</span></span><br><span class="line">Yte_predict = nn.predict(Xte_rows) <span class="comment"># predict labels on the test images</span></span><br><span class="line"><span class="comment"># and now print the classification accuracy, which is the average number</span></span><br><span class="line"><span class="comment"># of examples that are correctly predicted (i.e. label matches)</span></span><br><span class="line"><span class="built_in">print</span> <span class="string">&#x27;accuracy: %f&#x27;</span> % ( np.mean(Yte_predict == Yte) )</span><br></pre></td></tr></table></figure></div>
+
+<p>实现一个最近邻分类器，注意所有的分类器应该满足一个相同的api，也就是有一个train(X,y)和一个predict(X)函数：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NearestNeighbor</span>(<span class="title class_ inherited__">object</span>):</span><br><span class="line">  <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">    <span class="keyword">pass</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">def</span> <span class="title function_">train</span>(<span class="params">self, X, y</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot; X is N x D where each row is an example. Y is 1-dimension of size N &quot;&quot;&quot;</span></span><br><span class="line">    <span class="comment"># the nearest neighbor classifier simply remembers all the training data</span></span><br><span class="line">    <span class="variable language_">self</span>.Xtr = X</span><br><span class="line">    <span class="variable language_">self</span>.ytr = y</span><br><span class="line"></span><br><span class="line">  <span class="keyword">def</span> <span class="title function_">predict</span>(<span class="params">self, X</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot; X is N x D where each row is an example we wish to predict label for &quot;&quot;&quot;</span></span><br><span class="line">    num_test = X.shape[<span class="number">0</span>]</span><br><span class="line">    <span class="comment"># lets make sure that the output type matches the input type</span></span><br><span class="line">    Ypred = np.zeros(num_test, dtype = <span class="variable language_">self</span>.ytr.dtype)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># loop over all test rows</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(num_test):</span><br><span class="line">      <span class="comment"># find the nearest training image to the i&#x27;th test image</span></span><br><span class="line">      <span class="comment"># using the L1 distance (sum of absolute value differences)</span></span><br><span class="line">      distances = np.<span class="built_in">sum</span>(np.<span class="built_in">abs</span>(<span class="variable language_">self</span>.Xtr - X[i,:]), axis = <span class="number">1</span>)</span><br><span class="line">      min_index = np.argmin(distances) <span class="comment"># get the index with smallest distance</span></span><br><span class="line">      Ypred[i] = <span class="variable language_">self</span>.ytr[min_index] <span class="comment"># predict the label of the nearest example</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> Ypred</span><br></pre></td></tr></table></figure></div>
+
+<p>当然除了L1距离，我们也可以选择L2距离：<br>$$<br>d2(I_1,I_2)&#x3D;\sqrt{∑p(I_p^1−I_p^2)}<br>$$<br>在代码实现里也仅仅需要把求和代码改为：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">distances = np.sqrt(np.<span class="built_in">sum</span>(np.square(<span class="variable language_">self</span>.Xtr - X[i,:]), axis = <span class="number">1</span>))</span><br></pre></td></tr></table></figure></div>
+
+<p>当然，在最近邻算法中，L2距离没有什么优势，因为平方根是单调的，只是单纯缩放距离大小，而不改变大小顺序。</p>
+<h5 id="k-最近邻分类器"><a href="#k-最近邻分类器" class="headerlink" title="k-最近邻分类器"></a>k-最近邻分类器</h5><p>找出最相似的k个样本，然后进行majority voting。k&#x3D;1的时候就是最近邻分类器。</p>
+<p>会出现无法决策的区域（比如，平票的情况），这些区域就需要收集更多数据，可以明确我们收集数据的方向。</p>
+<h5 id="超参数调优"><a href="#超参数调优" class="headerlink" title="超参数调优"></a>超参数调优</h5><p>k和距离函数等关于算法本身的选择，称为超参数。不能用实际测试集进行超参数优化，而是将训练集分割成两部分，即分离出来一个“假测试集”，专门进行超参数优化。</p>
+<p>例如，依旧以CIFAR-10数据集为例：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># assume we have Xtr_rows, Ytr, Xte_rows, Yte as before</span></span><br><span class="line"><span class="comment"># recall Xtr_rows is 50,000 x 3072 matrix</span></span><br><span class="line">Xval_rows = Xtr_rows[:<span class="number">1000</span>, :] <span class="comment"># take first 1000 for validation</span></span><br><span class="line">Yval = Ytr[:<span class="number">1000</span>]</span><br><span class="line">Xtr_rows = Xtr_rows[<span class="number">1000</span>:, :] <span class="comment"># keep last 49,000 for train</span></span><br><span class="line">Ytr = Ytr[<span class="number">1000</span>:]</span><br><span class="line"></span><br><span class="line"><span class="comment"># find hyperparameters that work best on the validation set</span></span><br><span class="line">validation_accuracies = []</span><br><span class="line"><span class="keyword">for</span> k <span class="keyword">in</span> [<span class="number">1</span>, <span class="number">3</span>, <span class="number">5</span>, <span class="number">10</span>, <span class="number">20</span>, <span class="number">50</span>, <span class="number">100</span>]:</span><br><span class="line"></span><br><span class="line">  <span class="comment"># use a particular value of k and evaluation on validation data</span></span><br><span class="line">  nn = NearestNeighbor()</span><br><span class="line">  nn.train(Xtr_rows, Ytr)</span><br><span class="line">  <span class="comment"># here we assume a modified NearestNeighbor class that can take a k as input</span></span><br><span class="line">  Yval_predict = nn.predict(Xval_rows, k = k)</span><br><span class="line">  acc = np.mean(Yval_predict == Yval)</span><br><span class="line">  <span class="built_in">print</span> <span class="string">&#x27;accuracy: %f&#x27;</span> % (acc,)</span><br><span class="line"></span><br><span class="line">  <span class="comment"># keep track of what works on the validation set</span></span><br><span class="line">  validation_accuracies.append((k, acc))</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+
+<p><strong>交叉验证</strong>：与其随意选取一部分数据点作为验证集和静止训练集，不如通过迭代不同的验证集并平均它们的性能。</p>
+<p>例如，我们可以把训练数据分成五等分，其中四部分用于训练，一部分用于验证。然后我们会迭代哪个部分是验证，评估性能，最后对不同部分之间的性能进行平均。如果超参数数量较大，我们可能更倾向于比例更大的分割验证；而如果验证集里的数据比较少，交叉验证就会成为更好的选择。</p>
+<h4 id="2-线性分类器"><a href="#2-线性分类器" class="headerlink" title="2.线性分类器"></a>2.线性分类器</h4><p>KNN的缺点在于，训练集很大，全部记住不够节省空间，以及测试时需要与所有训练集对比，成本高。</p>
+<h5 id="定义得分函数"><a href="#定义得分函数" class="headerlink" title="定义得分函数"></a>定义得分函数</h5><p>以线性映射为例：<br>$$<br>f(x_i,W,b)&#x3D;Wx_i+b<br>$$<br>$W$和$b$（偏向量）是该函数的参数，而$W$中的参数称为权重。</p>
+<p>训练集用来训练两个参数，训练完成后只需保留参数，而不必记住所有训练集。</p>
+<h5 id="线性分类器的可视化解释"><a href="#线性分类器的可视化解释" class="headerlink" title="线性分类器的可视化解释"></a>线性分类器的可视化解释</h5><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261115150018683.png"
+                      alt="image-20261115150018683"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261115150054665.png"
+                      alt="image-20261115150054665"
+                ></p>
+<p>$W$的每一行分别对应一个类别的分类器，或者也可以说对应一个类的模板，看起来大概是这样的：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261115150327602.png"
+                      alt="image-20261115150327602"
+                ></p>
+<p>这很有趣，比如马的模板里似乎是一头双头马，因为训练集里大概有等量的朝左和朝右的马图片；而车的图片是似乎是红色的，也是因为训练集里红色的车占比较大。</p>
+<p>此时线性分类器似乎不能分辨其他颜色的车，但是神经网络将使我们能够完成这项任务。简单来说，神经网络能够在其隐藏层中发展中间神经元，这些神经元可以检测特定类型的车，下一层的神经元可以通过加权各汽车检测器，将这些神经元结合起来，获得更准确的汽车评分。之后再具体学习。</p>
+<p><strong>合并参数</strong>：可以对$x_i$增加一个默认为1的偏置维度，从而将$W$和$b$合并。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261115150753016.png"
+                      alt="image-20261115150753016"
+                ></p>
+<p>通常会对输入数据进行归一化，但这个之后再讨论。</p>
+<h5 id="损失函数"><a href="#损失函数" class="headerlink" title="损失函数"></a>损失函数</h5><p><strong>多类SVM损失Multiclass Support Vector Machine (SVM) loss</strong><br>$$<br>L_i&#x3D;∑<em>{j≠y_i}max(0,s_j−s</em>{y_i}+Δ)<br>$$<br>其中$s$是得分函数的缩写，$Δ$表示必须要比预期高出一定程度才能计入损失，注意这一超参数的确切数值意义不大，因为得分的差距会随着权重的成倍改变而任意伸缩。</p>
+<p>改变$max(0,-)$为$max(0,-)^2$，则是L2-SVM方法，在某些数据集中比标准SVM效果好。</p>
+<p><strong>正则化</strong>：倾向于让权重较小且分布得更加均匀，而不是过度依赖某一个特征。也就是不希望$W$过分大，会惩罚过大的权重。</p>
+<p>上述相结合可以得到最终的多类SVM损失函数：<br>$$<br>L&#x3D;\frac{1}{N}\sum_{i&#x3D;1}^{N}<br>\sum_{j\neq y_i}\max(0,s_j-s_{y_i}+\Delta)<br>+\lambda\sum_k\sum_l W_{k,l}^2<br>$$<br>其中，$\lambda$表示正则化强度。</p>
+<p>无正则化的损失函数代码如下：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">L_i</span>(<span class="params">x, y, W</span>):</span><br><span class="line">  <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">  unvectorized version. Compute the multiclass svm loss for a single example (x,y)</span></span><br><span class="line"><span class="string">  - x is a column vector representing an image (e.g. 3073 x 1 in CIFAR-10)</span></span><br><span class="line"><span class="string">    with an appended bias dimension in the 3073-rd position (i.e. bias trick)</span></span><br><span class="line"><span class="string">  - y is an integer giving index of correct class (e.g. between 0 and 9 in CIFAR-10)</span></span><br><span class="line"><span class="string">  - W is the weight matrix (e.g. 10 x 3073 in CIFAR-10)</span></span><br><span class="line"><span class="string">  &quot;&quot;&quot;</span></span><br><span class="line">  delta = <span class="number">1.0</span> <span class="comment"># see notes about delta later in this section</span></span><br><span class="line">  scores = W.dot(x) <span class="comment"># scores becomes of size 10 x 1, the scores for each class</span></span><br><span class="line">  correct_class_score = scores[y]</span><br><span class="line">  D = W.shape[<span class="number">0</span>] <span class="comment"># number of classes, e.g. 10</span></span><br><span class="line">  loss_i = <span class="number">0.0</span></span><br><span class="line">  <span class="keyword">for</span> j <span class="keyword">in</span> <span class="built_in">range</span>(D): <span class="comment"># iterate over all wrong classes</span></span><br><span class="line">    <span class="keyword">if</span> j == y:</span><br><span class="line">      <span class="comment"># skip for the true class to only loop over incorrect classes</span></span><br><span class="line">      <span class="keyword">continue</span></span><br><span class="line">    <span class="comment"># accumulate loss for the i-th example</span></span><br><span class="line">    loss_i += <span class="built_in">max</span>(<span class="number">0</span>, scores[j] - correct_class_score + delta)</span><br><span class="line">  <span class="keyword">return</span> loss_i</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">L_i_vectorized</span>(<span class="params">x, y, W</span>):</span><br><span class="line">  <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">  A faster half-vectorized implementation. half-vectorized</span></span><br><span class="line"><span class="string">  refers to the fact that for a single example the implementation contains</span></span><br><span class="line"><span class="string">  no for loops, but there is still one loop over the examples (outside this function)</span></span><br><span class="line"><span class="string">  &quot;&quot;&quot;</span></span><br><span class="line">  delta = <span class="number">1.0</span></span><br><span class="line">  scores = W.dot(x)</span><br><span class="line">  <span class="comment"># compute the margins for all classes in one vector operation</span></span><br><span class="line">  margins = np.maximum(<span class="number">0</span>, scores - scores[y] + delta)</span><br><span class="line">  <span class="comment"># on y-th position scores[y] - scores[y] canceled and gave delta. We want</span></span><br><span class="line">  <span class="comment"># to ignore the y-th position and only consider margin on max wrong class</span></span><br><span class="line">  margins[y] = <span class="number">0</span></span><br><span class="line">  loss_i = np.<span class="built_in">sum</span>(margins)</span><br><span class="line">  <span class="keyword">return</span> loss_i</span><br></pre></td></tr></table></figure></div>
+
+<p>简单的结论：SVM 损失采用了一种特定方法来衡量训练数据预测与真实标签的一致性。此外，在训练集上做出良好预测等同于最小化损失。</p>
+<p>课外知识：二叉支撑向量机、One-VS-All SVM（OVA）、AVA、结构化单向量SVM</p>
+<p><strong>SVM是一类机器学习方法，SVM loss是损失函数，SVM classifier是分类器</strong>，课程讲义写得有些不太清楚，因为后两者常常都被简称为SVM，这里标注一下。</p>
+<p><strong>Softmax分类器</strong></p>
+<p>Softmax分类器给出对于每一类别归一化的概率。</p>
+<p>Softmax函数：将任意实数构成的得分向量转换成一个概率分布，具体来说，对得分取指数，使其全部化为正数，然后求概率即可<br>$$<br>f_j(z)&#x3D;\frac{e^{z_j}}{\sum_k e^{z_k}}<br>$$<br>Softmax分类器的交叉熵损失：<br>$$<br>L_i&#x3D;-\log\left(\frac{e^{f_{y_i}}}{\sum_j e^{f_j}}\right)<br>$$<br>可以理解为对正确预测的概率取对数然后取负。这样，正确概率越大，损失越小。</p>
+<p>因为这里真实概率是One-hot编码的（[0,1,0]这样的），所以除了正确预测项之外的项在相乘时都会置零，所以只要正确预测的概率即可。</p>
+<p>而对于指数运算可能导致数值溢出的问题，我们对softmax函数进行等价变换：<br>$$<br>\frac{e^{f_{y_i}}}{\sum_j e^{f_j}}<br>&#x3D;\frac{Ce^{f_{y_i}}}{C\sum_j e^{f_j}}<br>&#x3D;\frac{e^{f_{y_i}+\log C}}<br>{\sum_j e^{f_j+\log C}}<br>$$<br>其中$C$通常为：<br>$$<br>\log C&#x3D;-\max_j f_j<br>$$<br>即，将所有类别的得分减去最大值，防止溢出，变换后的softmax公式为：<br>$$<br>m&#x3D;\max_j f_j<br>$$</p>
+<p>$$<br>q_j&#x3D;\frac{e^{f_j-m}}{\sum_k e^{f_k-m}}<br>$$</p>
+<blockquote>
+<p>注：交叉熵可以用来衡量模型的预测分布和实际分布之间的差异，或者说它衡量按照预测分布对真实分布中的事件进行编码时所需要的平均信息量。</p>
+</blockquote>
+<p>$$<br>H(p,q)&#x3D;-\sum_x p(x)\log q(x)<br>$$</p>
+<blockquote>
+<p>其中：</p>
+</blockquote>
+<blockquote>
+<p>$p(x)$：真实概率分布。</p>
+</blockquote>
+<blockquote>
+<p>$q(x)$：模型预测的概率分布。</p>
+</blockquote>
+<blockquote>
+<p>$H(p,q)$：这两个概率分布之间的交叉熵。</p>
+</blockquote>
+<p>最后，整个训练集的损失：<br>$$<br>L&#x3D;-\frac{1}{N}\sum_{i&#x3D;1}^{N}<br>\log\left(\frac{e^{f_{y_i}}}{\sum_j e^{f_j}}\right)<br>+\lambda R(W)<br>$$</p>
+<h3 id="Lec3"><a href="#Lec3" class="headerlink" title="Lec3"></a>Lec3</h3><h4 id="1-正则化"><a href="#1-正则化" class="headerlink" title="1.正则化"></a>1.正则化</h4><p>$$<br>L&#x3D;\frac{1}{N}\sum_{i&#x3D;1}^{N}<br>L_i(f(x_i,W),y_i)<br>+\lambda<br>R(W)<br>$$</p>
+<p>其中$\lambda R(W)$是正则化项，$\lambda$表示正则化强度。正则化主要是为了防止过拟合。</p>
+<h4 id="2-优化"><a href="#2-优化" class="headerlink" title="2.优化"></a>2.优化</h4><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261120092935764.png"
+                      alt="image-20261120092935764"
+                ></p>
+<p>直观地说，比如SVM损失函数大致是一个凸函数，而扩展到神经网络上后会变得更复杂，类似崎岖的谷地，比较复杂，是非凸的。</p>
+<blockquote>
+<p>这里的凸函数(convex function)和国内数学教材的定义是相反的，不如说是国内数学界常常采用这一与国际相反的教法。</p>
+</blockquote>
+<p>有时候损失函数是不可微的，梯度未定义，但可以采用子梯度。</p>
+<p>接下来介绍一些优化损失函数的策略：</p>
+<h5 id="随机搜索"><a href="#随机搜索" class="headerlink" title="随机搜索"></a>随机搜索</h5><p>简单尝试不同权重，找出效果最好的。效果差劲，结果比完全随机好不了多少，不详述。</p>
+<h5 id="随机本地搜索"><a href="#随机本地搜索" class="headerlink" title="随机本地搜索"></a>随机本地搜索</h5><p>这个方法的核心是，从初始的$W$开始，随机生成扰动，如果扰动后损失更小，就更新一次，否则重新扰动。</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">W = np.random.randn(<span class="number">10</span>, <span class="number">3073</span>) * <span class="number">0.001</span> <span class="comment"># generate random starting W</span></span><br><span class="line">bestloss = <span class="built_in">float</span>(<span class="string">&quot;inf&quot;</span>)</span><br><span class="line"><span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1000</span>):</span><br><span class="line">  step_size = <span class="number">0.0001</span></span><br><span class="line">  Wtry = W + np.random.randn(<span class="number">10</span>, <span class="number">3073</span>) * step_size</span><br><span class="line">  loss = L(Xtr_cols, Ytr, Wtry)</span><br><span class="line">  <span class="keyword">if</span> loss &lt; bestloss:</span><br><span class="line">    W = Wtry</span><br><span class="line">    bestloss = loss</span><br><span class="line">  <span class="built_in">print</span> <span class="string">&#x27;iter %d loss is %f&#x27;</span> % (i, bestloss)</span><br></pre></td></tr></table></figure></div>
+
+<p>计算成本高，效率一般。</p>
+<h5 id="跟随梯度下降"><a href="#跟随梯度下降" class="headerlink" title="跟随梯度下降"></a>跟随梯度下降</h5><blockquote>
+<p>回顾一下可怜的忘光了的高数知识：梯度是每个维度上的偏导数构成的向量。</p>
+</blockquote>
+<p>对于一维函数导数的定义：<br>$$<br>\frac{df(x)}{dx}&#x3D;\lim\limits_{h →0}\frac{f(x+h)−f(x)}h<br>$$<br>因为这样的定义，我们可以用<strong>有限差值计算梯度</strong></p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">eval_numerical_gradient</span>(<span class="params">f, x</span>):</span><br><span class="line">  <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">  a naive implementation of numerical gradient of f at x</span></span><br><span class="line"><span class="string">  - f should be a function that takes a single argument</span></span><br><span class="line"><span class="string">  - x is the point (numpy array) to evaluate the gradient at</span></span><br><span class="line"><span class="string">  &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">  fx = f(x) <span class="comment"># evaluate function value at original point</span></span><br><span class="line">  grad = np.zeros(x.shape)</span><br><span class="line">  h = <span class="number">0.00001</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># iterate over all indexes in x</span></span><br><span class="line">  it = np.nditer(x, flags=[<span class="string">&#x27;multi_index&#x27;</span>], op_flags=[<span class="string">&#x27;readwrite&#x27;</span>])</span><br><span class="line">  <span class="keyword">while</span> <span class="keyword">not</span> it.finished:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># evaluate function at x+h</span></span><br><span class="line">    ix = it.multi_index</span><br><span class="line">    old_value = x[ix]</span><br><span class="line">    x[ix] = old_value + h <span class="comment"># increment by h</span></span><br><span class="line">    fxh = f(x) <span class="comment"># evalute f(x + h)</span></span><br><span class="line">    x[ix] = old_value <span class="comment"># restore to previous value (very important!)</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># compute the partial derivative</span></span><br><span class="line">    grad[ix] = (fxh - fx) / h <span class="comment"># the slope</span></span><br><span class="line">    it.iternext() <span class="comment"># step to next dimension</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> grad</span><br></pre></td></tr></table></figure></div>
+
+<p>有时使用下面的公式计算效果会更好：<br>$$<br>[f(x+h)−f(x−h)]&#x2F;2h<br>$$</p>
+<div class="code-container" data-rel="Py"><figure class="iseeu highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">W_new = W - step_size * df <span class="comment"># new position in the weight space</span></span><br></pre></td></tr></table></figure></div>
+
+<p>注意我们更新梯度应该是负方向更新，因为显然我们想要的是最小化损失。</p>
+<p>当然，数值梯度的计算的复杂度随参数量线性增长，参数量大则效率低。而现代神经网络参数量当然是大的，所以我们需要更好的方案。</p>
+<p>我们选择用<strong>微积分解析</strong>计算。</p>
+<p>其实就是直接求出偏导数来精确地计算，因为就定义来说，$h$应该无限逼近0，但数值计算肯定做不到这一点，只能取一个小的数字来近似。</p>
+<p>例如，对于SVM函数：<br>$$<br>L_i&#x3D;∑<em>{j≠yi}[max(0,w^T_jx_i−w^T</em>{y_i}x_i+Δ)]<br>$$<br>对$w_{y_i}$微分后得到：<br>$$<br>∇<em>{w</em>{y_i}}L_i&#x3D;−(∑<em>{j≠y_i}1(w^T_jx_i−w^T</em>{y_i}x_i+Δ&gt;0)x_i<br>$$</p>
+<blockquote>
+<p>这个1()函数就是，若括号内成立则值为1，否则为0</p>
+</blockquote>
+<p>对其他行微分：<br>$$<br>∇<em>{w_j}L_i&#x3D;1(w^T_jx_i−w^T</em>{y_i}x_i+Δ&gt;0)x_i<br>$$<br>注意与上述权重更新公式对比，得到的梯度显然可以让正确类别得分提高，错误类别得分降低。</p>
+<p>与数值梯度不同的是，它更容易实现错误，这也是为什么在实际操作中，通常会先计算解析梯度并将其与数值梯度进行比较，以验证实现的正确性。这被称为梯度检查。</p>
+<p>计算梯度后，我们需要选择步长（或称学习率）来决定我们应该修改多少权重。注意步长太小容易陷入局部最优，所以选择合适的步长很重要。当然，学习率也可以在优化过程中动态调整，课程中介绍的方法是设置一个合适的函数，规律地改变学习率，常见的有余弦、线性函数等等。</p>
+<p>这之后，我们就可以进行<strong>梯度下降</strong>：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> <span class="literal">True</span>:</span><br><span class="line">  weights_grad = evaluate_gradient(loss_fun, data, weights)</span><br><span class="line">  weights += - step_size * weights_grad <span class="comment"># perform parameter update</span></span><br></pre></td></tr></table></figure></div>
+
+<p>简单提一下随机梯度下降(SGD)：这个方法简而言之，就是对于数据集过大的情况，每次更新成本高，所以我们可以使用小批次或单个样本，每次更新梯度，降低成本。</p>
+<h3 id="Lec4"><a href="#Lec4" class="headerlink" title="Lec4"></a>Lec4</h3><h4 id="1-反向传播"><a href="#1-反向传播" class="headerlink" title="1.反向传播"></a>1.反向传播</h4><blockquote>
+<p>课程大篇幅讲述怎么求偏导，全部略过</p>
+</blockquote>
+<p>简单来说，我们通过前向传播计算损失，反向传播计算梯度，通过梯度下降更新参数。</p>
+<p>本质上，反向传播是一种可以高效计算梯度的算法，因为它可以复用中间的数据。</p>
+<h4 id="2-神经网络"><a href="#2-神经网络" class="headerlink" title="2.神经网络"></a>2.神经网络</h4><p>核心思路是组合多个线性变换，并在其中加入激活函数来增加非线性。</p>
+<p>激活函数通常选择ReLU函数$Max(0,x)$</p>
+<p>神经网络包含输入层、隐藏层、输出层。其中输入层不计入总层数。</p>
+<p>神经网络的架构：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261120121858350.png"
+                      alt="image-20261120121858350"
+                ></p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># forward-pass of a 3-layer neural network</span></span><br><span class="line">f = <span class="keyword">lambda</span> x: <span class="number">1.0</span>/(<span class="number">1.0</span> + np.exp(-x))<span class="comment"># activation function(use sigmoid)</span></span><br><span class="line">x = np.random.randn(<span class="number">3</span>,<span class="number">1</span>)</span><br><span class="line">h1 = f(np.dot(W1,x) + b1)</span><br><span class="line">h2 = f(np.dot(W1,x) + b2)</span><br><span class="line">out = np.dot(W3,h2) + b3</span><br></pre></td></tr></table></figure></div>
+
+
+
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261120122608134.png"
+                      alt="image-20261120122608134"
+                ></p>
+<h3 id="Lec8"><a href="#Lec8" class="headerlink" title="Lec8"></a>Lec8</h3><h4 id="1-RNN-注意力"><a href="#1-RNN-注意力" class="headerlink" title="1.RNN 注意力"></a>1.RNN 注意力</h4><p>在传统 Seq2Seq 模型中，我们有编码器和译码器两个 RNN，编码器需要把全部的信息压缩到固定长度的向量中，可能会丢失大量信息。</p>
+<p>Attention 对此的解决方案是：保留编码器在每个位置产生的隐藏状态，解码器在工作时有选择地应用这些状态。</p>
+<p>对于隐藏状态地计算可以写成：<br>$$<br>h_i&#x3D;f_{\text{enc}}(x_i,h_{i-1})<br>$$<br>其中$x_i$表示输入的向量表示，而最后一个隐藏状态可以用来初始化解码器：<br>$$<br>s_0&#x3D;\operatorname{init}(h_4)<br>$$</p>
+<h5 id="计算注意力分数"><a href="#计算注意力分数" class="headerlink" title="计算注意力分数"></a>计算注意力分数</h5><p>解码器会拿自己的初始隐藏状态$s_0$与编码器的四个隐藏状态比较：<br>$$<br>{e_{t,i}&#x3D;f_{\text{att}}(s_{t-1},h_i)}<br>$$<br>其中$e_{t,i}$是一个标量，表示二者的匹配程度，而$f_{att}$是一个线性层，即用一个可学习的线性层来计算匹配的分数。</p>
+<p>由于分数是分散的，可能为负，不好衡量其比重，我们还是使用softmax函数：<br>$$<br>{a_{t,i}&#x3D;\frac{\exp(e_{t,i})}{\sum_j\exp(e_{t,j})}}<br>$$<br>我们就得到了注意力权重$a_{t,i}$，注意它们的和为1。</p>
+<p>注意力权重越大，代表模型在生成当前输出时，越注重对应的编码器隐藏状态。</p>
+<p>这之后我们需要计算上下文向量，也就是：<br>$$<br>{c_t&#x3D;\sum_i a_{t,i}h_i}<br>$$<br>注意其中只有注意力权重是标量，其他都是向量。</p>
+<h5 id="解码器"><a href="#解码器" class="headerlink" title="解码器"></a>解码器</h5><p>我们把初始化得到的解码器隐藏状态输入 RNN 解码器单元中：<br>$$<br>{s_1&#x3D;g(y_0,s_0,c_1)}<br>$$<br>其中 $y_0$ 是一个特殊的开始标记。</p>
+<p>每一次输出，循环往复：计算注意力分数、注意力权重、上下文向量，最后得到新的隐藏状态，生成输出，再从头开始计算。</p>
+<h4 id="2-注意力层"><a href="#2-注意力层" class="headerlink" title="2.注意力层"></a>2.注意力层</h4><p>注意力层提出了 Query、Key、Value 三个概念，后续简称 Q、K、V ，即查询、键和值。</p>
+<p>Q 表示当前的信息需求、K 用来与 Q 比较、而 V 是被加权提取的内容。</p>
+<p>键和值往往来自于同一份原始数据 X，只是经过不同的线性变换：<br>$$<br>K&#x3D;XW_K,<br>V&#x3D;XW_V<br>$$<br>即，K 用于判断和 Q 的相关性，而 V 用来提供真正有用的内容。</p>
+<p>这里使用点积相似度，两个向量的点积越大，注意力分数越高。注意为了让 Q 和不同的 K 做点积，需要把 K 矩阵转置。<br>$$<br>{E&#x3D;\frac{QK^T}{\sqrt{D_Q}}}<br>$$<br>为了防止Softmax的输出太集中，造成我们不希望得到的独热分布，我们把这个点积除以维度开方，即，使用缩放点积注意力，让训练更稳定。</p>
+<p>接下来我们把得分变成注意力：<br>$$<br>A&#x3D;\operatorname{softmax}(E,\mathrm{dim}&#x3D;1)<br>$$<br>这里的 <code>dim=1</code> 在 PyTorch 的二维矩阵中表示沿每一行的列方向计算 Softmax，也就是每个 Query 对所有 Key 的注意力权重加起来为 1。</p>
+<p>然后得到输出：<br>$$<br>Y&#x3D;AV<br>$$<br>注意这里的输出不是最终输出，因为注意力层只是神经网络中的一层。这里的输出是上下文。</p>
+<h4 id="3-自注意力"><a href="#3-自注意力" class="headerlink" title="3.自注意力"></a>3.自注意力</h4><p>自注意力让 Q、K、V 全部来自同一个输入序列，它不会改变序列中向量的数量，而是让每个向量融合其他位置的信息。也就是<strong>让每个位置根据自己的需要，动态汇总整个序列的信息</strong><br>$$<br>Q&#x3D;XW_Q~~~~~~~K&#x3D;XW_K~~~~~~~V&#x3D;XW_V<br>\<br>Y&#x3D;\operatorname{softmax}\left(\frac{QK^T}{\sqrt{D_Q}}\right)V<br>$$<br>自注意力具有置换等变性：<br>$$<br>{F(\sigma(X))&#x3D;\sigma(F(X))}<br>$$<br>即，计算时不关心位置，只关心对应关系。这个结论针对的是<strong>不含位置编码、位置相关掩码等额外位置信息的标准 Self-Attention</strong>。</p>
+<p>然而，对于自然语言的处理，顺序自然是及其重要的！</p>
+<h5 id="位置编码"><a href="#位置编码" class="headerlink" title="位置编码"></a>位置编码</h5><p>例如经典 Transformer 中的一种做法，就是将位置向量直接加到输入的词向量上：<br>$$<br>x_i’&#x3D;x_i+p_i<br>$$<br>当然也有其他的方法。</p>
+<h6 id="RoPE"><a href="#RoPE" class="headerlink" title="RoPE"></a>RoPE</h6><p>我们将位置映射成旋转角度，通过旋转 Query 和 Key，让注意力分数包含相对位置信息。</p>
+<p>二维向量的旋转很好理解：即乘上一个旋转矩阵。实际模型的 Query 和 Key 往往是高维向量。RoPE 通常将它们的维度两两分组，对每一组使用不同频率的旋转角度。</p>
+<p>因此，高维 RoPE 可以理解为许多个二维旋转的组合。</p>
+<p>旋转可以使原本计算注意力分数的点积变成 $q_i^T R(\theta_j-\theta_i)k_j$ ，即出现了两个位置之间的角度差，可以表示相对位置。</p>
+<h5 id="自注意力的衍生"><a href="#自注意力的衍生" class="headerlink" title="自注意力的衍生"></a>自注意力的衍生</h5><h6 id="掩码自注意力"><a href="#掩码自注意力" class="headerlink" title="掩码自注意力"></a>掩码自注意力</h6><p>普通的 Self-Attention 允许每个词关注整个序列，包括自己和后面的词。</p>
+<p>但对于 GPT 这种<strong>根据前文预测下一个词</strong>的语言模型，这就出问题了。</p>
+<p>解决方法就是用因果掩码 Causal Mask 。只能关注自己和之前的词，不能看后面的。</p>
+<p>具体方式就是在 Softmax 之前，把不允许关注的位置的注意力分数设为负无穷。因为<br>$$<br>e^{-\infty}&#x3D;0<br>$$</p>
+<h6 id="多头注意力"><a href="#多头注意力" class="headerlink" title="多头注意力"></a>多头注意力</h6><p>如果我们希望模型同时学习多种不同的关联模式，就可以使用多个 Attention Head（注意力头），不过多个头并不是人为指定每个头负责某种语言学关系，而是通过训练自主学习不同的注意力模式。不同头可能有分工，也可能存在冗余。</p>
+<p>每个头都有自己独立的参数，独立计算 Attention ，最后把所有头的输出拼接，再进行一次线性变换:<br>$$<br>{<br>O&#x3D;\operatorname{Concat}(Y^{(1)},\ldots,Y^{(H)})W_O<br>}<br>$$<br>每个头的维度即为输入向量的维度除以头的数量，当然也可以设计成不是均分的模式，之后再讨论。</p>
+<p><strong>多头注意力并不是让每个头处理不同的单词，而是每个头都可以关注整个允许访问的序列，只不过使用不同的投影参数。</strong></p>
+<h5 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h5><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261129161521740.png"
+                      alt="image-20261129161521740"
+                ></p>
+<p>自注意力的计算可以总结为四个主要的矩阵乘法阶段。</p>
+<p>不过这里还有两个细节：</p>
+<p>第一，$O(N^2) $不代表 Attention 的所有计算都是平方复杂度，而是整体复杂度中包含平方项。</p>
+<p>第二，现代模型会使用 FlashAttention 等优化技术，减少中间矩阵的显存读写和占用，但标准精确全注意力的核心矩阵计算量仍然具有平方增长特征。</p>
+<h6 id="三种序列处理方式的比较"><a href="#三种序列处理方式的比较" class="headerlink" title="三种序列处理方式的比较"></a>三种序列处理方式的比较</h6><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>循环神经网络（RNN）</th>
+<th>卷积神经网络（CNN）</th>
+<th>自注意力机制（Self-Attention）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>适用数据</td>
+<td>一维有序序列</td>
+<td>N 维网格结构</td>
+<td>向量集合</td>
+</tr>
+<tr>
+<td>长序列处理</td>
+<td>✅ 理论上适合处理长序列</td>
+<td>❌ 需要堆叠多层网络才能扩大感受野</td>
+<td>✅ 每个输出都能直接依赖所有输入</td>
+</tr>
+<tr>
+<td>并行计算</td>
+<td>❌ 隐藏状态需要按顺序计算，无法并行</td>
+<td>✅ 各位置的输出可以并行计算</td>
+<td>✅ 高度并行化，主要通过矩阵乘法实现</td>
+</tr>
+<tr>
+<td>计算复杂度</td>
+<td>$O(N)$</td>
+<td>-</td>
+<td>$O(N^2)$</td>
+</tr>
+<tr>
+<td>内存复杂度</td>
+<td>$O(N)$</td>
+<td>-</td>
+<td>$O(N^2)$（标准实现）</td>
+</tr>
+<tr>
+<td>主要优势</td>
+<td>计算和内存开销随序列长度线性增长</td>
+<td>支持并行计算，适合处理局部结构</td>
+<td>能直接建立长距离依赖，高度并行化</td>
+</tr>
+<tr>
+<td>主要缺点</td>
+<td>顺序依赖导致难以并行</td>
+<td>需要多层网络才能建立长距离依赖</td>
+<td>计算和内存开销随序列长度平方增长</td>
+</tr>
+</tbody></table>
+<p><strong>注：</strong> $N$ 表示序列长度。复杂度分析假设其他维度固定。标准 Self-Attention 显式存储注意力矩阵时需要 $O(N^2)$ 内存。</p>
+<h4 id="4-Transformer"><a href="#4-Transformer" class="headerlink" title="4.Transformer"></a>4.Transformer</h4><h5 id="Transformer-Block"><a href="#Transformer-Block" class="headerlink" title="Transformer Block"></a>Transformer Block</h5><p><strong>残差连接</strong>：把原始输入加到自注意力的输出上，可以保留原始输入信息，同时：</p>
+<ul>
+<li>让网络更容易学习对输入进行增量修正。</li>
+<li>为梯度反向传播提供更直接的路径，缓解深层网络的训练困难。</li>
+</ul>
+<p><strong>层归一化</strong>：将每个 Token 向量内部的特征调整到更稳定的数值尺度，从而帮助网络训练。</p>
+<p>同时还要引入两个可学习的参数：</p>
+<ul>
+<li>$\gamma$：缩放参数（Scale）。</li>
+<li>$\beta$：平移参数（Shift）。</li>
+</ul>
+<p>$$<br>{y_i&#x3D;\gamma_i z_i+\beta_i}<br>$$</p>
+<p>这允许模型在归一化之后，重新学习合适的特征尺度和偏移。</p>
+<p>实际实现通常还会在方差中加入一个很小的 $\epsilon$，避免除零。</p>
+<blockquote>
+<p>注意：**LayerNorm 是分别对每个 Token 的 D 个特征进行归一化，而不是把整个序列的所有元素混在一起。**也就是说，<strong>Self-Attention 在不同 Token 之间交换信息，而 LayerNorm 只处理单个 Token 内部的特征。</strong></p>
+</blockquote>
+<p><strong>MLP &#x2F; FFN（前馈神经网络）</strong>：通常采用一个两层的 MLP，先扩展特征维度，再压缩回原来的维度。<br>$$<br>{\operatorname{FFN}(x)&#x3D;W_2,\phi(W_1x+b_1)+b_2}<br>$$<br>这里的 MLP 使用共享的参数，而不是每个 Token 都有一套独立参数。</p>
+<p>因此，MLP 本身不会在不同 Token 之间交换信息。</p>
+<p><strong>完整的 Transformer Block 架构</strong></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/posts/cs231n/image-20261129170113201.png"
+                      alt="image-20261129170113201"
+                ></p>
+<p>而对于 Transformer 本身：</p>
+<ol>
+<li><p><strong>Transformer 是由多个 Transformer Block 堆叠而成的。</strong></p>
+<p>各层具有相同结构，不过参数不同。</p>
+</li>
+<li><p><strong>Transformer 具有很强的并行计算能力，容易扩展规模。</strong></p>
+<p>显然，除了 Self-Attention 之外，各组件都不需要不同 Token 间的信息交互。因此，<strong>Transformer 可以同时处理整个序列中的多个 Token，而不像 RNN 那样必须逐步计算隐藏状态。</strong></p>
+<p>每个 Block 的主要计算可以概括为 6 个矩阵乘法阶段：</p>
+<ul>
+<li>Self-Attention：4 个（QKV 联合投影、QK 匹配、AV 加权、输出投影）。</li>
+<li>MLP：2 个（第一层线性变换和第二层线性变换）。</li>
+</ul>
+<p>这里的 6 次指主要的矩阵乘法阶段，并不是说整个 Block 只有 6 次数学运算。Softmax、LayerNorm、激活函数等也有计算开销。</p>
+<p>这种以矩阵运算为主的结构非常适合 GPU 等并行计算硬件，因此 Transformer 很容易通过增加层数、隐藏维度和训练计算量来扩展模型。</p>
+</li>
+<li><p><strong>从 2017 年的原始 Transformer 到 GPT-3，模型结构的核心思想没有发生太大变化，但规模迅速增长。</strong></p>
+<p>Transformer 的发展并不只是增加网络层数，还包括：</p>
+<ul>
+<li><strong>增加 Block 数量</strong>：让模型能够进行更多层的特征变换。</li>
+<li><strong>增加隐藏维度 D</strong>：提高每个 Token 向量的表示容量。</li>
+<li><strong>增加注意力头数 H</strong>：允许更多并行的注意力表示子空间。</li>
+<li><strong>增加序列长度 N</strong>：让模型一次能够处理更长的上下文。</li>
+</ul>
+</li>
+</ol>
+<h5 id="语言模型"><a href="#语言模型" class="headerlink" title="语言模型"></a>语言模型</h5><p>Transformer 无法直接处理文字，因此首先需要将输入的 Token 转换为向量。</p>
+<p>我们能引入了一个可学习的 Embedding Matrix（嵌入矩阵）：<br>$$<br>{E\in\mathbb{R}^{V\times D}}<br>$$<br>其中：</p>
+<ul>
+<li>(V)：词表大小（Vocabulary Size）。</li>
+<li>(D)：模型隐藏向量的维度。</li>
+</ul>
+<p>这个矩阵可以理解为一张查找表。<strong>Embedding Matrix 是模型在训练过程中学习得到的参数</strong>，不是人工规定的词语表示。实际 LLM 使用的是 Token，不一定是完整单词，也可能是子词、字符或其他文本片段。</p>
+<p>Embedding 之后，语言模型的任务是：</p>
+<p><strong>给定前面已经出现的 Token，预测下一个 Token。</strong></p>
+<p>这时候我们就可以用到之前的掩码自注意力，具体可回看该部分。</p>
+<p>经过多个 Transformer Block 后，每个 Token 都得到一个 (D) 维的隐藏向量。</p>
+<p>但我们最终想要预测的是<strong>下一个 Token 是什么</strong>，而不是输出一个向量。</p>
+<p>所以引入一个输出投影矩阵：<br>$$<br>W_{\text{out}}\in\mathbb{R}^{D\times V}<br>$$<br>对隐藏向量进行线性投影，也就是说，模型会对词表中的<strong>每一个 Token</strong> 计算一个分数，</p>
+<p>这些分数称为 <strong>Logits</strong>：<br>$$<br>{z&#x3D;hW_{\text{out}}}<br>$$<br>接着通过 Softmax 将它们转换成概率：<br>$$<br>P(w_i)&#x3D;\frac{e^{z_i}}{\sum_{j&#x3D;1}^{V}e^{z_j}}<br>$$<br>于是模型就可以根据概率分布选择下一个 Token。</p>
+<p>注意：<strong>输出层的 Softmax 和 Attention 中的 Softmax 作用不同。</strong></p>
+<ul>
+<li>Attention Softmax：计算应该关注哪些输入位置。</li>
+<li>输出 Softmax：计算下一个 Token 的概率分布。</li>
+</ul>
+<p>最后我们使用交叉熵损失：<br>$$<br>{L&#x3D;-\log P(\text{Token})}<br>$$<br>如果模型预测正确 Token 的概率越高，损失就越小。</p>
+<p>训练过程中，模型会不断调整 Embedding、Transformer Blocks 和输出投影矩阵的参数，使正确 Token 的预测概率逐渐提高。</p>
+<p>实际训练时，通常会同时计算序列中所有有效位置的下一个 Token 预测损失，再进行汇总，而不是一次只训练最后一个位置。</p>
+<h5 id="Transformer-架构的常见改进"><a href="#Transformer-架构的常见改进" class="headerlink" title="Transformer 架构的常见改进"></a>Transformer 架构的常见改进</h5><p><strong>Pre-Norm：改变归一化的位置</strong></p>
+<p>最初的 Transformer 使用的是 <strong>Post-Norm</strong>，即在残差相加之后进行归一化：<br>$$<br>y&#x3D;\operatorname{LN}(x+F(x))<br>$$<br>这里 $F(x)$ 可以是 Self-Attention 或 MLP。</p>
+<p>但是这种结构存在一个问题：即使 $F(x)&#x3D;0$，输出仍然是 $\operatorname{LN}(x)$，无法直接通过残差路径实现恒等映射 $y&#x3D;x$。</p>
+<p><strong>Pre-Norm 的解决方法：把 LayerNorm 移到 Self-Attention 和 MLP 之前。</strong><br>$$<br>{y&#x3D;x+F(\operatorname{LN}(x))}<br>$$<br>Pre-Norm 的重要优势是：残差路径可以直接传递 (x)，梯度也能够更顺畅地向前面的层传播。</p>
+<p><strong>QK-Norm：对 Query 和 Key 进行归一化</strong></p>
+<p>如果 Q 和 K 的数值尺度在训练中变得过大，就可能导致注意力分数异常增大，产生过于尖锐的 Softmax 分布，甚至造成训练不稳定。</p>
+<p>于是 QK-Norm 提出：<strong>先对 Query 和 Key 分别归一化，再计算它们的相似度。</strong></p>
+<p>这里可以使用 RMSNorm（均方根归一化）：<br>$$<br>\operatorname{RMS}(x)&#x3D;<br>\sqrt{\frac{1}{D}\sum_{i&#x3D;1}^{D}x_i^2+\epsilon}<br>$$</p>
+<p>$$<br>y_i&#x3D;\gamma_i\frac{x_i}{\operatorname{RMS}(x)}<br>$$</p>
+<p>不需要计算均值并进行中心化，因此实现更简单。</p>
+<p><strong>SwiGLU：改进 MLP 的内部结构</strong></p>
+<p>SwiGLU 引入了一种<strong>门控结构（Gated Structure）</strong>：<br>$$<br>{Y&#x3D;\big(\operatorname{SiLU}(XW_1)\odot XW_2\big)W_3}<br>$$<br>这里：</p>
+<ul>
+<li><p>$XW_1$：经过 SiLU 激活函数的特征。<br>$$<br>\operatorname{SiLU}(x)&#x3D;x\operatorname{sigmoid}(x)<br>$$</p>
+</li>
+<li><p>$XW_2$：另一条特征分支。</p>
+</li>
+<li><p>$\odot$：逐元素相乘。</p>
+</li>
+<li><p>$W_3$：将结果投影回原始维度。</p>
+</li>
+</ul>
+<p>经典 MLP 在一次扩展维度，一次压缩维度的操作中，具有$8D^2$的参数量，而SwiGLU方法有三个权重矩阵，每个矩阵的参数数量都是$DH$，因此为了保证两者参数量近似，我们需要：<br>$$<br>3DH&#x3D;8D^2<br>$$<br><strong>MoE：混合专家模型</strong></p>
+<p>普通 Transformer 中，每个 Token 经过 MLP 时，使用的是<strong>同一套 MLP 参数</strong>。</p>
+<p>而 MoE 的想法是：<strong>我们能不能准备许多套不同的 MLP，但每次只选择少数几套来处理当前 Token？</strong></p>
+<p>这样我们就可以<strong>大幅增加模型的总参数容量，同时避免每次都使用全部参数进行计算。</strong></p>
+<p>课程中简单提到了视觉 Transformer（ViT）：把图像切分成多个小块（Patch），将每个图像块当作一个 Token，再使用 Transformer 处理图像。这里不作详述。</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>Title:</strong> CS231n 课程学习笔记</li>
+        <li><strong>Author:</strong> muji2007</li>
+        <li><strong>Created at
+                :</strong> 2026-11-29 18:03:01</li>
+        
+            <li>
+                <strong>Updated at
+                    :</strong> 2026-11-29 18:07:19
+            </li>
+        
+        <li>
+            <strong>Link:</strong> https://muji2007.github.io/2026/11/29/cs231n/
+        </li>
+        <li>
+            <strong>
+                License:
+            </strong>
+            
+
+            
+                This work is licensed under <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a>.
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/04/13/%E5%93%88%E5%B8%8C%E8%A1%A8/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">哈希表</span>
+						<span class="post-nav-item">Next posts</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">On this page</div>
+		<div class="page-title">CS231n 课程学习笔记</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#CS321N%E7%AC%94%E8%AE%B0"><span class="nav-text">CS321N笔记</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Lec-1-%E5%AF%BC%E8%AE%BA"><span class="nav-text">Lec 1 导论</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Lec2"><span class="nav-text">Lec2</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Lec3"><span class="nav-text">Lec3</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Lec4"><span class="nav-text">Lec4</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Lec8"><span class="nav-text">Lec8</span></a></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+            <div class="customize-info my-1">壁纸：<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3776778760" target="_blank" rel="noopener noreferrer">No.454 · 直到大地变成一颗酸橙</a></div>
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2026</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart" aria-hidden="true"></i>&nbsp;&nbsp;<a href="/">muji2007</a>
+            
+        </div>
+        
+            <script false src="/js/human-pageview.js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">VISITOR COUNT</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">TOTAL PAGE VIEWS</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">POWERED BY <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a></span>
+            <span class="text-sm lg:block">THEME&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <section class="music-floating-player" aria-label="Music"><div class="item-headline"><i class="fas fa-compact-disc" aria-hidden="true"></i><span>Music</span></div><p class="music-player-status" role="status">正在加载歌单…</p><div class="music-player-shell"><div class="aplayer" data-server="netease" data-type="playlist" data-id="17956134904" data-api="https://meting.mikus.ink/api?server=:server&amp;type=:type&amp;id=:id&amp;r=:r" data-autoplay="false" data-theme="#49b1f5" data-order="list" data-preload="metadata" data-volume="0.7" data-mutex="true" data-list-folded="true" data-list-max-height="240px"></div></div></section>
+                
+        
+                
+
+                    
+                        <script defer src="/js/build/libs/APlayer.min.js"></script>
+                
+        
+                
+
+                    
+                        <script defer src="/js/redefine-music-player.js?v=20261024-2"></script>
+                
+        
+                
+
+                    
+                        <script type="module" src="/js/web-mascot.js?v=20261024-scroll1"></script>
+                
+        
+                
+
+                    
+                        <script type="module" src="/js/lime-wallpaper.js?v=20261024-quality1"></script>
+                
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="Image viewer">
+	<button class="image-viewer-close" type="button" aria-label="Close">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="Prev">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="Close">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="Next">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+
+</main>
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>
