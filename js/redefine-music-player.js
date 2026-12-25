@@ -297,76 +297,148 @@
     observePlayerState();
   };
 
-  const loadPlaylist = async () => {
-    const player = getPlayer();
-    const status = getPlayerCard()?.querySelector('.music-player-status');
-    if (!player || window.blogMusicPlayer || player.dataset.loading === 'true') return;
-    player.dataset.loading = 'true';
-    status.hidden = false;
-    status.textContent = '正在加载歌单…';
+  const loadPlaylist = async card => {
+    const cloud = card.querySelector('.music-cloud');
+    const id = new URL(cloud.href).searchParams.get('id');
+    const key = 'netease-' + id;
+    const status = card.querySelector('.music-player-status');
+    const details = card.querySelector('details');
+    const valid = list => list?.id === id && typeof list.name === 'string' && list.name.trim() &&
+      Array.isArray(list.tracks) && list.tracks.length && list.tracks.every(t =>
+        /^\d+$/.test(t?.id) && typeof t.name === 'string' && t.name.trim() &&
+        typeof t.artist === 'string' && t.artist.trim());
+
+    const render = list => {
+      cloud.querySelector('strong').textContent = list.name;
+      details.querySelector('summary').textContent = '歌曲列表 · ' + list.tracks.length + ' 首';
+      const links = list.tracks.map(track => {
+        const link = document.createElement('a');
+        link.href = 'https://music.163.com/song?id=' + track.id;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = track.name;
+        const artist = document.createElement('small');
+        artist.textContent = track.artist;
+        link.appendChild(artist);
+        return link;
+      });
+      details.querySelector('.music-tracks').replaceChildren(...links);
+      details.hidden = false;
+    };
 
     try {
-      const url = player.dataset.api
-        .replace(':server', player.dataset.server)
-        .replace(':type', player.dataset.type)
-        .replace(':id', player.dataset.id)
-        .replace(':r', Math.random());
-      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`Playlist returned ${response.status}`);
-      const audio = await response.json();
-      if (!Array.isArray(audio) || !audio.length) throw new Error('Playlist is empty');
-
-      const mode = readMode();
-      window.blogMusicPlayer = new APlayer({
-        container: player,
-        audio: audio.map(track => ({ ...track, type: 'wallpaper-audio' })),
-        customAudioType: {
-          'wallpaper-audio': (element, track) => {
-            // Set before the URL so Web Audio can inspect CORS-authorized music.
-            element.crossOrigin = 'anonymous';
-            element.src = track.url;
-          }
-        },
-        autoplay: false,
-        theme: player.dataset.theme,
-        order: mode === 'random' ? 'random' : 'list',
-        loop: mode === 'single' ? 'one' : 'all',
-        preload: 'metadata',
-        volume: Number(player.dataset.volume),
-        mutex: true,
-        listFolded: true,
-        listMaxHeight: player.dataset.listMaxHeight,
-        lrcType: 0,
-        storageName: 'metingjs'
-      });
-      window.blogMusicPlayer.on('play', () => {
-        player.classList.add('aplayer-playing');
-        syncPlayButton();
-      });
-      window.blogMusicPlayer.on('pause', () => {
-        player.classList.remove('aplayer-playing');
-        syncPlayButton();
-      });
+      const cached = JSON.parse(localStorage.getItem(key));
+      if (valid(cached)) render(cached);
+    } catch (_) { /* Private browsing or malformed data. */ }
+    status.hidden = !details.hidden;
+    status.textContent = '正在加载歌单…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch('/data/' + key + '.json', { cache: 'no-cache', signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const list = await response.json();
+      if (!valid(list)) throw new Error('歌单格式有误');
+      render(list);
       status.hidden = true;
-      hydratePlayerUi();
-      document.dispatchEvent(new CustomEvent('blog:music-ready'));
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch (_) { /* Storage is optional. */ }
     } catch (error) {
-      console.warn('音乐歌单加载失败：', error);
-      status.textContent = '歌单暂时无法加载。';
+      status.hidden = false;
+      status.textContent = details.hidden ? '列表加载失败，可直接打开网易云。' : '正在显示缓存歌单。';
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = '重试';
       retry.className = 'music-player-retry';
-      retry.addEventListener('click', loadPlaylist);
+      retry.addEventListener('click', () => loadPlaylist(card), { once: true });
       status.appendChild(retry);
     } finally {
-      delete player.dataset.loading;
+      clearTimeout(timer);
     }
+  };
+
+  const setupLocalPlayer = card => {
+    const player = getPlayer();
+    const shell = card.querySelector('.music-player-shell');
+    const catalog = card.querySelector('.music-catalog');
+    const toggle = card.querySelector('.music-toggle');
+    const pick = card.querySelector('.music-pick');
+    const input = card.querySelector('input[type=file]');
+    let urls = [];
+
+    const showLocal = local => {
+      if (!local) window.blogMusicPlayer.pause();
+      shell.hidden = !local;
+      catalog.hidden = local;
+      toggle.hidden = false;
+      toggle.textContent = local ? '返回歌单' : '本地列表';
+      pick.textContent = '选择文件';
+    };
+    toggle.addEventListener('click', () => showLocal(shell.hidden));
+    pick.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const files = Array.from(input.files);
+      input.value = '';
+      if (!files.length) return;
+      if (!window.APlayer) {
+        pick.textContent = '播放器未加载，请刷新';
+        return;
+      }
+      // APlayer inserts names into HTML templates.
+      const label = document.createElement('span');
+      const audio = files.map(file => {
+        label.textContent = file.name.replace(/\.[^.]+$/, '');
+        return { name: label.innerHTML, artist: '本地音乐', url: URL.createObjectURL(file), type: 'local-file' };
+      });
+      showLocal(true);
+      if (window.blogMusicPlayer) {
+        const instance = window.blogMusicPlayer;
+        instance.pause();
+        instance.list.clear();
+        instance.list.add(audio);
+        urls.forEach(url => URL.revokeObjectURL(url));
+      } else {
+        const mode = readMode();
+        const instance = window.blogMusicPlayer = new APlayer({
+          container: player,
+          audio,
+          customAudioType: {
+            'local-file': (element, track) => {
+              element.crossOrigin = 'anonymous';
+              element.src = track.url;
+            }
+          },
+          autoplay: false,
+          theme: player.dataset.theme,
+          order: mode === 'random' ? 'random' : 'list',
+          loop: mode === 'single' ? 'one' : 'all',
+          preload: 'none',
+          volume: Number(player.dataset.volume),
+          mutex: true,
+          listFolded: true,
+          listMaxHeight: player.dataset.listMaxHeight,
+          lrcType: 0,
+          storageName: 'metingjs'
+        });
+        for (const event of ['play', 'pause']) {
+          instance.on(event, () => {
+            player.classList.toggle('aplayer-playing', event === 'play');
+            syncPlayButton();
+          });
+        }
+        document.dispatchEvent(new CustomEvent('blog:music-ready'));
+      }
+      urls = audio.map(track => track.url);
+      hydratePlayerUi();
+    });
   };
 
   const mountPlayer = () => {
     moveSidebarPlayer();
-    loadPlaylist();
+    const card = getPlayerCard();
+    if (!card || card.dataset.ready) return;
+    card.dataset.ready = 'true';
+    loadPlaylist(card);
+    setupLocalPlayer(card);
   };
 
   if (document.readyState === 'loading') {

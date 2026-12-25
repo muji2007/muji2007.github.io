@@ -139,7 +139,7 @@
     
             
                 
-                    <link rel="stylesheet" href="/css/redefine-music-player.css?v=20261024-1">
+                    <link rel="stylesheet" href="/css/redefine-music-player.css?v=20261225-1">
             
     
             
@@ -537,7 +537,23 @@
                 
 
                     
-                        <section class="music-floating-player" aria-label="Music"><div class="item-headline"><i class="fas fa-compact-disc" aria-hidden="true"></i><span>Music</span></div><p class="music-player-status" role="status">正在加载歌单…</p><div class="music-player-shell"><div class="aplayer" data-server="netease" data-type="playlist" data-id="17956134904" data-api="https://meting.mikus.ink/api?server=:server&amp;type=:type&amp;id=:id&amp;r=:r" data-autoplay="false" data-theme="#49b1f5" data-order="list" data-preload="metadata" data-volume="0.7" data-mutex="true" data-list-folded="true" data-list-max-height="240px"></div></div></section>
+                        <section class="music-floating-player" aria-label="音乐">
+  <div class="item-headline"><i class="fas fa-compact-disc" aria-hidden="true"></i><span>Music</span></div>
+  <div class="music-catalog">
+    <a class="music-cloud" href="https://music.163.com/playlist?id=17956134904" target="_blank" rel="noopener noreferrer">
+      <span class="music-vinyl" aria-hidden="true"></span>
+      <span><strong>网易云歌单</strong><small>去网易云收听 ↗</small></span>
+    </a>
+    <p class="music-player-status" role="status">正在加载歌单…</p>
+    <details hidden><summary></summary><div class="music-tracks"></div></details>
+  </div>
+  <div class="music-player-shell" hidden><div class="aplayer" data-theme="#49b1f5" data-volume="0.7" data-list-max-height="240px"></div></div>
+  <div class="music-source">
+    <button type="button" class="music-toggle" hidden>返回歌单</button>
+    <button type="button" class="music-pick" title="仅在本机播放，不上传文件">播放本地音乐</button>
+    <input type="file" accept="audio/*" multiple hidden>
+  </div>
+</section>
                 
         
                 
@@ -549,7 +565,7 @@
                 
 
                     
-                        <script defer src="/js/redefine-music-player.js?v=20261024-2"></script>
+                        <script defer src="/js/redefine-music-player.js?v=20261225-1"></script>
                 
         
                 
